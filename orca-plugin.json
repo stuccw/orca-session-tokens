@@ -1,0 +1,121 @@
+{
+  "manifestVersion": 2,
+  "id": "session-tokens",
+  "name": "Session Tokens",
+  "version": "0.1.1",
+  "description": "Monitor live TPS, token usage, context fill, and today's workspace totals across local coding agent sessions.",
+  "icon": "images/icon.png",
+  "cover": {
+    "path": "images/cover.jpg",
+    "alt": "Session Tokens cover showing live tok/s throughput and context window utilization"
+  },
+  "screenshots": [
+    {
+      "path": "images/screenshot.png",
+      "alt": "Session Tokens sidebar panel displaying live TPS, context progress, token breakdown, and status bar",
+      "caption": "Live TPS, token breakdown, and daily totals in Orca",
+      "theme": "light"
+    }
+  ],
+  "license": "MIT",
+  "author": {
+    "name": "kenchen",
+    "url": "https://github.com/stuccw"
+  },
+  "repository": "https://github.com/stuccw/orca-session-tokens",
+  "engines": {
+    "orca": ">=1.4.259"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "panels": [
+      {
+        "id": "session-tokens",
+        "title": "Session Tokens",
+        "icon": "activity",
+        "entry": "src/panel.tsx",
+        "ui": "components"
+      }
+    ],
+    "commands": [
+      {
+        "id": "session-tokens.refresh",
+        "title": "Session Tokens: Refresh now"
+      }
+    ],
+    "events": [
+      {
+        "on": "workspace.changed"
+      },
+      {
+        "on": "agent.status.changed"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "session",
+        "text": "TPS --",
+        "icon": "zap",
+        "tone": "neutral",
+        "tooltip": "当前会话实时 TPS 与 Token 用量 · 点击立即刷新",
+        "command": "session-tokens.refresh"
+      },
+      {
+        "id": "today",
+        "text": "今日 --",
+        "icon": "activity",
+        "tone": "neutral",
+        "tooltip": "当前工作区今日 Token 总用量 · 点击立即刷新",
+        "command": "session-tokens.refresh"
+      }
+    ],
+    "settings": [
+      {
+        "key": "refreshIntervalSeconds",
+        "title": "Refresh interval (seconds)",
+        "description": "How often to poll active session token transcripts when agents are running or the panel is open.",
+        "type": "integer",
+        "default": 5,
+        "minimum": 2,
+        "maximum": 300
+      },
+      {
+        "key": "contextWarningPercent",
+        "title": "Context warning threshold (%)",
+        "description": "Highlight the session status bar item in warning tone when context usage reaches this percentage.",
+        "type": "integer",
+        "default": 80,
+        "minimum": 50,
+        "maximum": 99
+      },
+      {
+        "key": "claudeContextWindow",
+        "title": "Default Claude Code context window",
+        "description": "Context window size used to compute context usage percentage for Claude Code sessions.",
+        "type": "integer",
+        "default": 200000,
+        "minimum": 32000,
+        "maximum": 2000000
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "agent:read"
+    },
+    {
+      "kind": "history:read"
+    },
+    {
+      "kind": "storage:own"
+    },
+    {
+      "kind": "settings:own"
+    }
+  ]
+}
